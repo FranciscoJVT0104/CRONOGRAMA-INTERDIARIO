@@ -143,8 +143,12 @@ function groupDataByCourse() {
         let zoomVKey = findKey(['zoom virtuales', 'zoom virtual']);
         let pracPKey = findKey(['prácticas presenciales', 'practicas presenciales']);
         let sede1Key = findKey(['sede1', 'sede 1']);
-        let dir1Key = findKey(['dirección', 'direccion']);
-
+        let sede2Key = findKey(['sede2', 'sede 2']);
+        let dir1Key = keys.find(k => k.toLowerCase() === 'dirección' || k.toLowerCase() === 'direccion');
+        let dir2Key = keys.find(k => k.toLowerCase() === 'dirección2' || k.toLowerCase() === 'direccion2');
+        if(!dir2Key) dir2Key = keys.find(k => k.toLowerCase().includes('dirección 2') || k.toLowerCase().includes('direccion 2'));
+        if(!dir1Key) dir1Key = findKey(['dirección', 'direccion']);
+        if (dir1Key && dir2Key && dir1Key === dir2Key) dir1Key = keys.find(k => k.toLowerCase() === 'dirección' || k.toLowerCase() === 'direccion');
 
         let defaultId = `schedule_${Math.random()}`;
         let id = imgNameKey && row[imgNameKey] ? row[imgNameKey] : (cursoKey && row[cursoKey] ? row[cursoKey] : defaultId);
@@ -160,7 +164,9 @@ function groupDataByCourse() {
                 zoomV: zoomVKey ? row[zoomVKey] : '',
                 pracP: pracPKey ? row[pracPKey] : '',
                 sede1: sede1Key ? row[sede1Key] : '',
+                sede2: sede2Key ? row[sede2Key] : '',
                 dir1: dir1Key ? row[dir1Key] : '',
+                dir2: dir2Key ? row[dir2Key] : '',
                 dias: []
             };
         }
@@ -185,7 +191,7 @@ function groupDataByCourse() {
 
 function wrapText(ctx, text, x, y, maxWidth, lineHeight, strokeProps = null) {
     if (!text) return { w: 0, h: 0 };
-    const words = String(text).split(' ');
+    const paragraphs = String(text).split('\n');
     let line = '';
     let startY = y;
     let actualMaxWidth = 0;
@@ -202,19 +208,24 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, strokeProps = null) {
         actualMaxWidth = Math.max(actualMaxWidth, ctx.measureText(textStr).width);
     };
 
-    for(let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + ' ';
-        const metrics = ctx.measureText(testLine);
-        const testWidth = metrics.width;
-        if (testWidth > maxWidth && n > 0) {
-            drawLine(line, x, y);
-            line = words[n] + ' ';
-            y += lineHeight;
-        } else {
-            line = testLine;
+    paragraphs.forEach((paragraph, pIdx) => {
+        const words = paragraph.split(' ');
+        for(let n = 0; n < words.length; n++) {
+            const testLine = line + words[n] + ' ';
+            const metrics = ctx.measureText(testLine);
+            const testWidth = metrics.width;
+            if (testWidth > maxWidth && n > 0) {
+                drawLine(line, x, y);
+                line = words[n] + ' ';
+                y += lineHeight;
+            } else {
+                line = testLine;
+            }
         }
-    }
-    drawLine(line, x, y);
+        drawLine(line, x, y);
+        line = '';
+        if (pIdx < paragraphs.length - 1) y += lineHeight;
+    });
     return { w: actualMaxWidth, h: (y - startY) + lineHeight };
 }
 
@@ -308,12 +319,31 @@ function drawCourseOnCanvas(canvasToDraw, ctxToDraw, course) {
     drawField('zoomV', course.zoomV, 'bold', 'Zoom Virt.');
     drawField('pracP', course.pracP, 'bold', 'Prac. Pres.');
     drawField('sede1', course.sede1, 'bold', 'Sede 1');
+    
+    let sede2Text = course.sede2;
+    if (course.sede2 && course.sede2.trim() !== '') {
+        const validGpsActivity = course.dias.find(d => {
+            const act = d.actividad.toLowerCase();
+            const upperAct = d.actividad.toUpperCase();
+            return !act.includes('zoom') && !act.includes('feriado') && !act.includes('exam') && !upperAct.includes('SOP');
+        });
+        
+        if (validGpsActivity) {
+            const gpsStr = validGpsActivity.actividad.toString().trim();
+            if (gpsStr !== '') {
+                sede2Text = "OBS: Considerar " + gpsStr + " como local de " + course.sede2;
+            }
+        }
+    }
+    drawField('sede2', sede2Text, 'bold', 'Sede 2');
+    
     drawField('dir1', course.dir1, 'bold', 'Dirección');
+    drawField('dir2', course.dir2, 'bold', 'Dirección 2');
     
     const gridX = parseInt(document.getElementById('gridX').value);
     const gridY = parseInt(document.getElementById('gridY').value);
-    const cellW = parseFloat(document.getElementById('cellW').value);
-    const cellH = parseFloat(document.getElementById('cellH').value);
+    const cellW = parseInt(document.getElementById('cellW').value);
+    const cellH = parseInt(document.getElementById('cellH').value);
     const iconSize = parseInt(document.getElementById('iconSize').value);
     const drawNumbers = document.getElementById('drawNumbers').checked;
     const gridColorEl = document.getElementById('gridColor');
@@ -333,19 +363,9 @@ function drawCourseOnCanvas(canvasToDraw, ctxToDraw, course) {
     const feriadoColorEl = document.getElementById('feriadoColor');
     const feriadoColor = feriadoColorEl ? feriadoColorEl.value : '#ff0000';
     const gridTextSizeEl = document.getElementById('gridTextSize');
-    const gridTextSize = gridTextSizeEl ? parseFloat(gridTextSizeEl.value) : 20;
-
-    const feriadoTextSizeEl = document.getElementById('feriadoTextSize');
-    const feriadoTextSize = feriadoTextSizeEl ? parseFloat(feriadoTextSizeEl.value) : 20;
-    
-    const feriadoTextStrokeWEl = document.getElementById('feriadoTextStrokeW');
-    const feriadoTextStrokeC = document.getElementById('feriadoTextStrokeC');
-    const feriadoTextStrokeWidth = feriadoTextStrokeWEl ? parseInt(feriadoTextStrokeWEl.value) : 0;
-    const feriadoStrokeProps = {
-        enabled: feriadoTextStrokeWidth > 0,
-        color: feriadoTextStrokeC ? feriadoTextStrokeC.value : '#000000',
-        width: feriadoTextStrokeWidth
-    };
+    const gridTextSize = gridTextSizeEl ? parseInt(gridTextSizeEl.value) : 20;
+    const gridNumberSizeEl = document.getElementById('gridNumberSize');
+    const gridNumberSize = gridNumberSizeEl ? parseInt(gridNumberSizeEl.value) : Math.floor(cellH/3.5);
     
     const fInicioStr = document.getElementById('fechaInicio').value;
     const fFinStr = document.getElementById('fechaFin').value;
@@ -356,131 +376,154 @@ function drawCourseOnCanvas(canvasToDraw, ctxToDraw, course) {
     const fFin = new Date(fFinStr + 'T12:00:00');
     
     if (fFin < fInicio) return;
-    
-    const fParcialStr = document.getElementById('examenParcial').value;
-    const fFinalStr = document.getElementById('examenFinal').value;
-    
+
+    // ── Grilla Lunes-Viernes (5 columnas) ──────────────────────────────────
+    // getDay(): 0=Dom, 1=Lun, 2=Mar, 3=Mié, 4=Jue, 5=Vie, 6=Sáb
+    // Columna en la grilla: Lun=0, Mar=1, Mié=2, Jue=3, Vie=4  →  col = getDay() - 1
+
+    // Encontrar el Lunes de la semana que contiene fInicio
+    const startMonday = new Date(fInicio);
+    const wd0 = startMonday.getDay();            // 0=Dom … 6=Sáb
+    const backToMon = wd0 === 0 ? 6 : wd0 - 1; // cuántos días restar para llegar al lunes
+    startMonday.setDate(startMonday.getDate() - backToMon);
+    startMonday.setHours(12, 0, 0, 0);
+
     let currentDate = new Date(fInicio);
-    let currentRow = 0;
-    let lastCol = -1;
-    
-    while(currentDate <= fFin) {
-        let currentWeekday = currentDate.getDay();
-        
-        if (currentWeekday !== 0 && currentWeekday !== 6) {
-            const col = currentWeekday - 1;
-            
-            if (lastCol !== -1 && col <= lastCol) {
-                currentRow++;
+    let lastRow = 0;
+    let totalDaysPlaced = 0;
+
+    while (currentDate <= fFin) {
+        const wdJS = currentDate.getDay(); // 0=Dom, 1=Lun, …, 6=Sáb
+
+        // Saltar sábados (6) y domingos (0)
+        if (wdJS === 0 || wdJS === 6) {
+            currentDate.setDate(currentDate.getDate() + 1);
+            continue;
+        }
+
+        // Columna: Lun=0, Mar=1, Mié=2, Jue=3, Vie=4
+        const col = wdJS - 1;
+
+        // Fila: semanas completas transcurridas desde el lunes inicial
+        const msDiff = currentDate - startMonday;
+        const row = Math.floor(msDiff / (7 * 24 * 60 * 60 * 1000));
+        if (row > lastRow) lastRow = row;
+
+        const cellLeft = gridX + (col * cellW);
+        const cellTop  = gridY + (row * cellH);
+
+        const dayNum = currentDate.getDate();
+
+        // ── Dibujar número del día ───────────────────────────────────────
+        if (drawNumbers) {
+            ctxToDraw.fillStyle = gridColor;
+            ctxToDraw.font = `bold ${gridNumberSize}px Inter, sans-serif`;
+            if (gridStrokeProps.enabled) {
+                ctxToDraw.lineJoin   = 'round';
+                ctxToDraw.miterLimit = 2;
+                ctxToDraw.strokeStyle = gridStrokeProps.color;
+                ctxToDraw.lineWidth   = gridStrokeProps.width;
+                ctxToDraw.strokeText(dayNum.toString(), cellLeft + 8, cellTop + 8);
             }
-            lastCol = col;
-            
-            const cellLeft = gridX + (col * cellW);
-            const cellTop = gridY + (currentRow * cellH);
-            
-            const dayNum = currentDate.getDate();
-            const matchingActivities = course.dias.filter(d => d.dia === dayNum);
-            const activityItem = matchingActivities.length > 0 ? matchingActivities[0] : null;
-            let hasFeriado = false;
-            let feriadoText = "FERIADO";
-            
-            if (activityItem) {
-                if (activityItem.actividad.toLowerCase().includes('feriado')) {
-                    hasFeriado = true;
-                    feriadoText = activityItem.actividad;
-                }
-            }
-            
-            if (drawNumbers) {
-                ctxToDraw.fillStyle = gridColor;
-                ctxToDraw.font = `bold ${Math.floor(cellH/3.5)}px Inter, sans-serif`;
-                if (gridStrokeProps.enabled) {
-                    ctxToDraw.lineJoin = 'round';
-                    ctxToDraw.miterLimit = 2;
-                    ctxToDraw.strokeStyle = gridStrokeProps.color;
-                    ctxToDraw.lineWidth = gridStrokeProps.width;
-                    ctxToDraw.strokeText(dayNum.toString(), cellLeft + 8, cellTop + 8);
-                }
-                ctxToDraw.fillText(dayNum.toString(), cellLeft + 8, cellTop + 8);
-            }
-            
-            // Format currentDate to YYYY-MM-DD for comparison
-            const dateStr = [
-                currentDate.getFullYear(),
-                String(currentDate.getMonth() + 1).padStart(2, '0'),
-                String(currentDate.getDate()).padStart(2, '0')
-            ].join('-');
-            
-            let iconToDraw = null;
-            let drawText = false;
-            let actOriginal = '';
-            let currentTextColor = gridTextColor;
-            let textYoffsetMultiplier = 0.05;
-            let currentTextSize = gridTextSize;
-            let currentStrokeProps = gridStrokeProps;
-            
-            if (hasFeriado) {
-                iconToDraw = null;
-                actOriginal = feriadoText;
+            ctxToDraw.fillText(dayNum.toString(), cellLeft + 8, cellTop + 8);
+        }
+
+        // ── Ícono por defecto según día de la semana (siempre se muestra) ─
+        // Lun(col=0), Mié(col=2), Vie(col=4) → GPS
+        // Mar(col=1), Jue(col=3)             → Zoom (sin texto)
+        let iconToDraw      = (col === 1 || col === 3) ? loadedIcons['zoom'] : loadedIcons['gps'];
+        let drawText        = (col !== 1 && col !== 3); // false para Zoom
+        let actOriginal     = '';
+        let currentTextColor = gridTextColor;
+
+        // ── Verificar si el Excel marca algo especial para este día ───────
+        const matchingActivities = course.dias.filter(d => d.dia === dayNum);
+        if (matchingActivities.length > 0) {
+            const item   = matchingActivities[0];
+            const actStr = item.actividad.toLowerCase();
+
+            if (actStr.includes('feriado')) {
+                // Feriado: sin ícono, texto rojo
+                iconToDraw       = null;
+                drawText         = true;
+                actOriginal      = 'FERIADO';
                 currentTextColor = feriadoColor;
-                currentTextSize = feriadoTextSize;
-                currentStrokeProps = feriadoStrokeProps;
-                textYoffsetMultiplier = -0.5;
-                drawText = true;
-            } else if (dateStr === fParcialStr) {
-                iconToDraw = loadedIcons['examen'];
-                actOriginal = "EXAM.\nPARCIAL";
-                drawText = true;
-                textYoffsetMultiplier = -0.05;
-            } else if (dateStr === fFinalStr) {
-                iconToDraw = loadedIcons['examen'];
-                actOriginal = "EXAM.\nFINAL";
-                drawText = true;
-                textYoffsetMultiplier = -0.05;
+            } else if (actStr.includes('exam.parcial') || actStr.includes('exam.final')) {
+                // Examen: ícono de examen + texto
+                iconToDraw  = loadedIcons['examen'];
+                drawText    = true;
+                actOriginal = actStr.includes('parcial') ? 'EXAMEN\nPARCIAL' : 'EXAMEN\nFINAL';
             } else {
-                if (currentWeekday === 1 || currentWeekday === 3 || currentWeekday === 5) {
-                    iconToDraw = loadedIcons['gps'];
-                } else if (currentWeekday === 2 || currentWeekday === 4) {
-                    iconToDraw = loadedIcons['zoom'];
+                // Cualquier otra actividad: mantener el ícono del día
+                // y mostrar el texto de la actividad si el día es GPS (Lun/Mié/Vie)
+                if (col !== 1 && col !== 3) {
+                    actOriginal = item.actividad;
                 }
-
-                if (activityItem && iconToDraw) {
-                    actOriginal = activityItem.actividad;
-                    drawText = true;
-                    textYoffsetMultiplier = 0.05;
-                }
-            }
-            
-            let posY = cellTop + (cellH/2) - (iconSize/2);
-            if (drawText) {
-                posY -= 8; 
-            } else {
-                posY += 10; 
-            }
-            
-            if (iconToDraw) {
-                const posX = cellLeft + (cellW/2) - (iconSize/2);
-                ctxToDraw.drawImage(iconToDraw, posX, posY, iconSize, iconSize);
-            }
-
-            if (drawText) {
-                ctxToDraw.font = `bold ${currentTextSize}px Inter, sans-serif`;
-                ctxToDraw.textAlign = 'center';
-                ctxToDraw.fillStyle = currentTextColor;
-                let textPosY = iconToDraw ? posY + iconSize + Math.floor(iconSize * textYoffsetMultiplier) : cellTop + (cellH/2);
-                wrapText(ctxToDraw, actOriginal, cellLeft + (cellW/2), textPosY, cellW - 6, Math.floor(currentTextSize * 1.1), currentStrokeProps);
-                ctxToDraw.textAlign = 'left'; 
             }
         }
-        
+
+        // ── Dibujar ícono (centrado) + texto debajo (centrado) ───────────
+        const cellCenterX = cellLeft + cellW / 2;
+        const gap = 3; // px entre ícono y texto
+
+        if (iconToDraw && drawText && actOriginal !== '') {
+            // Bloque: ícono arriba, texto abajo — centrado verticalmente en la celda
+            const textLine  = actOriginal.replace(/\n/g, ' ');
+            ctxToDraw.font  = `bold ${gridTextSize}px Inter, sans-serif`;
+            const blockH    = iconSize + gap + gridTextSize;
+            const blockTopY = cellTop + (cellH - blockH) / 2;
+            const iconX     = cellLeft + (cellW - iconSize) / 2;
+            const iconY     = blockTopY;
+            const textY     = blockTopY + iconSize + gap;
+
+            ctxToDraw.drawImage(iconToDraw, iconX, iconY, iconSize, iconSize);
+
+            ctxToDraw.textAlign = 'center'; // ← ANTES del stroke y del fill
+            if (gridStrokeProps.enabled) {
+                ctxToDraw.lineJoin    = 'round';
+                ctxToDraw.miterLimit  = 2;
+                ctxToDraw.strokeStyle = gridStrokeProps.color;
+                ctxToDraw.lineWidth   = gridStrokeProps.width;
+                ctxToDraw.strokeText(textLine, cellCenterX, textY, cellW - 8);
+            }
+            ctxToDraw.fillStyle = currentTextColor;
+            ctxToDraw.fillText(textLine, cellCenterX, textY, cellW - 8);
+            ctxToDraw.textAlign = 'left';
+
+        } else if (iconToDraw) {
+            // Solo ícono — centrado en la celda
+            const iconX = cellLeft + (cellW - iconSize) / 2;
+            const iconY = cellTop  + (cellH - iconSize) / 2;
+            ctxToDraw.drawImage(iconToDraw, iconX, iconY, iconSize, iconSize);
+
+        } else if (drawText && actOriginal !== '') {
+            // Solo texto (Feriado) — centrado en la celda
+            const textLine = actOriginal.replace(/\n/g, ' ');
+            ctxToDraw.font = `bold ${gridTextSize}px Inter, sans-serif`;
+            const textY    = cellTop + (cellH - gridTextSize) / 2;
+
+            ctxToDraw.textAlign = 'center'; // ← ANTES del stroke y del fill
+            if (gridStrokeProps.enabled) {
+                ctxToDraw.lineJoin    = 'round';
+                ctxToDraw.miterLimit  = 2;
+                ctxToDraw.strokeStyle = gridStrokeProps.color;
+                ctxToDraw.lineWidth   = gridStrokeProps.width;
+                ctxToDraw.strokeText(textLine, cellCenterX, textY, cellW - 8);
+            }
+            ctxToDraw.fillStyle = currentTextColor;
+            ctxToDraw.fillText(textLine, cellCenterX, textY, cellW - 8);
+            ctxToDraw.textAlign = 'left';
+        }
+
+        totalDaysPlaced++;
         currentDate.setDate(currentDate.getDate() + 1);
     }
 
     if (canvasToDraw === previewCanvas) {
-        let gridRows = currentRow + 1;
-        let totalGridW = 5 * cellW;
-        let totalGridH = gridRows * cellH;
-        
+        const gridRows   = lastRow + 1;
+        const totalGridW = 5 * cellW;
+        const totalGridH = gridRows * cellH;
+
         interactiveFields.push({
             idPrefix: 'grid', x: gridX, y: gridY,
             w: totalGridW, h: totalGridH, maxW: totalGridW,
@@ -543,11 +586,11 @@ generateBtn.addEventListener('click', () => {
         
         const downloadBtn = document.createElement('a');
         downloadBtn.href = dataUrl;
-        downloadBtn.download = `${cName}.png`;
+        downloadBtn.download = `${cName}.webp`;
         downloadBtn.className = 'secondary-btn';
         downloadBtn.style.display = 'inline-block';
         downloadBtn.style.textDecoration = 'none';
-        downloadBtn.textContent = 'Descargar PNG';
+        downloadBtn.textContent = 'Descargar WEBP';
         
         item.appendChild(img);
         item.appendChild(title);
@@ -572,7 +615,7 @@ document.getElementById('downloadAllBtn').addEventListener('click', () => {
     });
     
     zip.generateAsync({type:"blob"}).then(function(content) {
-        saveAs(content, "Cronogramas-INTERDIARIO.zip");
+        saveAs(content, "Cronogramas.zip");
         btn.textContent = originalText;
         btn.disabled = false;
     });
@@ -652,11 +695,11 @@ previewCanvas.addEventListener('mousemove', (e) => {
        if (activeField.type === 'grid') {
            if (dragOffsetX === 'gridW') {
                let newTotalW = Math.round(pos.x - activeField.x);
-               let newCellW = Math.max(20, Math.round((newTotalW / 5) * 10) / 10);
+               let newCellW = Math.max(20, Math.round(newTotalW / 5));
                document.getElementById('cellW').value = newCellW;
            } else if (dragOffsetX === 'gridH') {
                let newTotalH = Math.round(pos.y - activeField.y);
-               let newCellH = Math.max(20, Math.round((newTotalH / activeField.gridRows) * 10) / 10);
+               let newCellH = Math.max(20, Math.round(newTotalH / activeField.gridRows));
                document.getElementById('cellH').value = newCellH;
            }
        } else {
@@ -707,4 +750,3 @@ previewCanvas.addEventListener('mouseleave', () => {
     isDraggingPos = false;
     isDraggingWidth = false;
 });
-
