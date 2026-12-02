@@ -17,193 +17,348 @@
 <body>
     <div class="app-container">
         <header class="app-header">
-            <h1>Generador de Cronogramas - INTERDIARIO</h1>
-            <p>Sube tu Excel y tu imagen de fondo para colocar los iconos organizados exactamente en el calendario.</p>
+            <div class="header-brand">
+                <div class="header-badge">INTERDIARIO</div>
+                <div>
+                    <h1>Generador de Cronogramas Visuales</h1>
+                    <p>Sube tu Excel y tu imagen de fondo para organizar horarios, íconos y notas en vivo.</p>
+                </div>
+            </div>
+            <div class="header-status" id="headerStatus">
+                <span class="status-pill" id="statusExcel"><span class="dot"></span> Excel pendiente</span>
+                <span class="status-pill" id="statusBg"><span class="dot"></span> Fondo pendiente</span>
+            </div>
         </header>
 
         <main class="app-main">
             <aside class="controls-panel">
-                <section class="control-group">
-                    <h2>1. Archivos</h2>
-                    <a href="PLANTILLA/PLANTILLA PARA GENERAR CRONOGRAMA.xlsx" download class="file-btn"
-                        style="text-decoration: none; margin-bottom: 1.5rem; color: var(--text-main);">
-                        <span class="icon" style="margin-right: 8px;">📥</span> Descargar Plantilla Excel
-                    </a>
-                    <div class="file-upload">
-                        <label for="excelUpload" class="file-btn">
-                            <span class="icon">📊</span> Subir Excel
-                        </label>
-                        <input type="file" id="excelUpload" accept=".xlsx, .xls">
-                        <span id="excelFileName" class="file-name">Ningún archivo</span>
+                <nav class="panel-tabs" aria-label="Secciones de configuración">
+                    <button type="button" class="panel-tab-btn active" data-tab="tab-files">📁 Archivos</button>
+                    <button type="button" class="panel-tab-btn" data-tab="tab-texts">🔤 Textos</button>
+                    <button type="button" class="panel-tab-btn" data-tab="tab-grid">📅 Cuadrícula</button>
+                </nav>
+
+                <div class="tabs-content">
+                    <div id="tab-files" class="tab-pane active">
+                        <section class="control-group">
+                            <h2>1. Archivos de Entrada</h2>
+                            <a href="PLANTILLA/PLANTILLA- INTERDIARIO.xlsx" download="PLANTILLA- INTERDIARIO.xlsx"
+                                class="file-btn template-btn"
+                                style="text-decoration: none; margin-bottom: 1.25rem; color: var(--text-main);">
+                                <span class="icon" style="margin-right: 8px;">📥</span> Descargar Plantilla Excel
+                            </a>
+                            <div class="file-upload">
+                                <label for="excelUpload" class="file-btn">
+                                    <span class="icon" style="margin-right: 8px;">📊</span> Subir Excel
+                                </label>
+                                <input type="file" id="excelUpload" accept=".xlsx, .xls">
+                                <span id="excelFileName" class="file-name">Ningún archivo</span>
+                            </div>
+
+                            <div class="file-upload">
+                                <label for="bgUpload" class="file-btn">
+                                    <span class="icon" style="margin-right: 8px;">🖼️</span> Subir Fondo
+                                </label>
+                                <input type="file" id="bgUpload" accept="image/png, image/jpeg">
+                                <span id="bgFileName" class="file-name">Ningún archivo</span>
+                            </div>
+
+                            <div class="icons-preview-card">
+                                <span class="icons-preview-title">Íconos activos del calendario</span>
+                                <div class="icons-preview-list">
+                                    <div class="icon-chip"><img src="img/zoom.png" alt="Zoom"><span>Zoom</span></div>
+                                    <div class="icon-chip"><img src="img/gps.png" alt="GPS"><span>GPS</span></div>
+                                    <div class="icon-chip"><img src="img/examen.png" alt="Examen"><span>Examen</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
                     </div>
 
-                    <div class="file-upload">
-                        <label for="bgUpload" class="file-btn">
-                            <span class="icon">🖼️</span> Subir Fondo
-                        </label>
-                        <input type="file" id="bgUpload" accept="image/png, image/jpeg">
-                        <span id="bgFileName" class="file-name">Ningún archivo</span>
-                    </div>
-                </section>
+                    <div id="tab-texts" class="tab-pane">
+                        <section class="control-group">
+                            <h2>2. Textos y Personalización</h2>
+                            <p class="help-text">Ajusta posiciones (X, Y), tamaño y ancho máximo (W) de cada dato, o
+                                arrástralos directamente en la Vista Previa.</p>
 
-                <section class="control-group">
-                    <h2>2. Textos y Personalización</h2>
-                    <p class="help-text">Ajusta posiciones (X, Y), tamaño y ancho máximo (W) de cada dato.</p>
+                            <div class="setting-row">
+                                <label>Forzar Carrera:</label>
+                                <select id="carreraGlobal" class="short-select">
+                                    <option value="EXCEL">Del Excel</option>
+                                    <option value="ENFERMERIA">ENFERMERIA</option>
+                                    <option value="FARMACIA">FARMACIA</option>
+                                    <option value="FISIOTERAPIA">FISIOTERAPIA</option>
+                                </select>
+                            </div>
 
-                    <div class="setting-row">
-                        <label>Forzar Carrera:</label>
-                        <select id="carreraGlobal" class="short-select">
-                            <option value="EXCEL">Del Excel</option>
-                            <option value="ENFERMERIA">ENFERMERIA</option>
-                            <option value="FARMACIA">FARMACIA</option>
-                            <option value="FISIOTERAPIA">FISIOTERAPIA</option>
-                        </select>
-                    </div>
+                            <div class="settings-grid-wrapper">
+                                <div class="settings-grid">
+                                    <div class="field-header" style="text-align:left;">Campo</div>
+                                    <div class="field-header">X</div>
+                                    <div class="field-header">Y</div>
+                                    <div class="field-header">Size</div>
+                                    <div class="field-header">Max(W)</div>
+                                    <div class="field-header">Color</div>
+                                    <div class="field-header">Borde</div>
 
-                    <div class="settings-grid">
-                        <div class="field-header" style="text-align:left;">Campo</div>
-                        <div class="field-header">X</div>
-                        <div class="field-header">Y</div>
-                        <div class="field-header">Size</div>
-                        <div class="field-header">Max(W)</div>
-                        <div class="field-header">Color</div>
-                        <div class="field-header">Borde</div>
-
-                        <label>Carrera</label><input type="number" id="carreraX" title="Pos X" value="696"><input
-                            type="number" id="carreraY" title="Pos Y" value="47"><input type="number" id="carreraSize"
-                            title="Tamaño" value="30"><input type="number" id="carreraW" title="Ancho Max"
-                            value="241"><input type="color" id="carreraC" title="Color" value="#ffffff">
-                        <div style="display:flex;gap:2px;"><input type="number" id="carreraStrokeW" value="0"
-                                style="width:36px;" title="Grosor Borde"><input type="color" id="carreraStrokeC"
-                                value="#000000"></div>
-                        <label>Curso</label><input type="number" id="cursoX" title="Pos X" value="156"><input
-                            type="number" id="cursoY" title="Pos Y" value="110"><input type="number" id="cursoSize"
-                            title="Tamaño" value="26"><input type="number" id="cursoW" title="Ancho Max"
-                            value="760"><input type="color" id="cursoC" title="Color" value="#ffffff">
-                        <div style="display:flex;gap:2px;"><input type="number" id="cursoStrokeW" value="0"
-                                style="width:36px;" title="Grosor Borde"><input type="color" id="cursoStrokeC"
-                                value="#000000"></div>
-                        <label>Docente</label><input type="number" id="docenteX" title="Pos X" value="196"><input
-                            type="number" id="docenteY" title="Pos Y" value="191"><input type="number" id="docenteSize"
-                            title="Tamaño" value="22"><input type="number" id="docenteW" title="Ancho Max"
-                            value="500"><input type="color" id="docenteC" title="Color" value="#000000">
-                        <div style="display:flex;gap:2px;"><input type="number" id="docenteStrokeW" value="8"
-                                style="width:36px;" title="Grosor Borde"><input type="color" id="docenteStrokeC"
-                                value="#ffffff"></div>
-                        <label>Aula</label><input type="number" id="aulaX" title="Pos X" value="829"><input
-                            type="number" id="aulaY" title="Pos Y" value="193"><input type="number" id="aulaSize"
-                            title="Tamaño" value="30"><input type="number" id="aulaW" title="Ancho Max"
-                            value="72"><input type="color" id="aulaC" title="Color" value="#ffffff">
-                        <div style="display:flex;gap:2px;"><input type="number" id="aulaStrokeW" value="0"
-                                style="width:36px;" title="Grosor Borde"><input type="color" id="aulaStrokeC"
-                                value="#000000"></div>
-                        <label>Zoom Virt.</label><input type="number" id="zoomVX" title="Pos X" value="32"><input
-                            type="number" id="zoomVY" title="Pos Y" value="342"><input type="number" id="zoomVSize"
-                            title="Tamaño" value="28"><input type="number" id="zoomVW" title="Ancho Max"
-                            value="240"><input type="color" id="zoomVC" title="Color" value="#000000">
-                        <div style="display:flex;gap:2px;"><input type="number" id="zoomVStrokeW" value="0"
-                                style="width:36px;" title="Grosor Borde"><input type="color" id="zoomVStrokeC"
-                                value="#ffffff"></div>
-                        <label>Prác. Pres.</label><input type="number" id="pracPX" title="Pos X" value="28"><input
-                            type="number" id="pracPY" title="Pos Y" value="481"><input type="number" id="pracPSize"
-                            title="Tamaño" value="25"><input type="number" id="pracPW" title="Ancho Max"
-                            value="250"><input type="color" id="pracPC" title="Color" value="#000000">
-                        <div style="display:flex;gap:2px;"><input type="number" id="pracPStrokeW" value="0"
-                                style="width:36px;" title="Grosor Borde"><input type="color" id="pracPStrokeC"
-                                value="#ffffff"></div>
-                        <label>Sede 1</label><input type="number" id="sede1X" title="Pos X" value="529"><input
-                            type="number" id="sede1Y" title="Pos Y" value="766"><input type="number" id="sede1Size"
-                            title="Tamaño" value="21"><input type="number" id="sede1W" title="Ancho Max"
-                            value="333"><input type="color" id="sede1C" title="Color" value="#000000">
-                        <div style="display:flex;gap:2px;"><input type="number" id="sede1StrokeW" value="0"
-                                style="width:36px;" title="Grosor Borde"><input type="color" id="sede1StrokeC"
-                                value="#ffffff"></div>
-                        <label>Sede 2</label><input type="number" id="sede2X" title="Pos X" value="181"><input
-                            type="number" id="sede2Y" title="Pos Y" value="701"><input type="number" id="sede2Size"
-                            title="Tamaño" value="20"><input type="number" id="sede2W" title="Ancho Max"
-                            value="750"><input type="color" id="sede2C" title="Color" value="#000000">
-                        <div style="display:flex;gap:2px;"><input type="number" id="sede2StrokeW" value="0"
-                                style="width:36px;" title="Grosor Borde"><input type="color" id="sede2StrokeC"
-                                value="#ffffff"></div>
-                        <label>Dirección</label><input type="number" id="dir1X" title="Pos X" value="83"><input
-                            type="number" id="dir1Y" title="Pos Y" value="811"><input type="number" id="dir1Size"
-                            title="Tamaño" value="22"><input type="number" id="dir1W" title="Ancho Max"
-                            value="858"><input type="color" id="dir1C" title="Color" value="#000000">
-                        <div style="display:flex;gap:2px;"><input type="number" id="dir1StrokeW" value="0"
-                                style="width:36px;" title="Grosor Borde"><input type="color" id="dir1StrokeC"
-                                value="#ffffff"></div>
-                        <label>Dirección 2</label><input type="number" id="dir2X" title="Pos X" value="183"><input
-                            type="number" id="dir2Y" title="Pos Y" value="734"><input type="number" id="dir2Size"
-                            title="Tamaño" value="16"><input type="number" id="dir2W" title="Ancho Max"
-                            value="770"><input type="color" id="dir2C" title="Color" value="#000000">
-                        <div style="display:flex;gap:2px;"><input type="number" id="dir2StrokeW" value="0"
-                                style="width:36px;" title="Grosor Borde"><input type="color" id="dir2StrokeC"
-                                value="#ffffff"></div>
-                    </div>
-                </section>
-
-                <section class="control-group">
-                    <h2>3. Días y Cuadrícula</h2>
-                    <p class="help-text">Selecciona el rango de fechas para generar el calendario automáticamente.</p>
-
-                    <div class="setting-row triple-input">
-                        <label>Rango:</label>
-                        <input type="date" id="fechaInicio" class="short-select" style="width:130px;" title="Inicio">
-                        <span style="color:var(--text-muted); margin:0 5px;">al</span>
-                        <input type="date" id="fechaFin" class="short-select" style="width:130px;" title="Fin">
+                                    <label>Carrera</label><input type="number" id="carreraX" title="Pos X"
+                                        value="696"><input type="number" id="carreraY" title="Pos Y" value="47"><input
+                                        type="number" id="carreraSize" title="Tamaño" value="30"><input type="number"
+                                        id="carreraW" title="Ancho Max" value="241"><input type="color" id="carreraC"
+                                        title="Color" value="#ffffff">
+                                    <div style="display:flex;gap:2px;"><input type="number" id="carreraStrokeW"
+                                            value="0" style="width:36px;" title="Grosor Borde"><input type="color"
+                                            id="carreraStrokeC" value="#000000"></div>
+                                    <label>Curso</label><input type="number" id="cursoX" title="Pos X"
+                                        value="156"><input type="number" id="cursoY" title="Pos Y" value="110"><input
+                                        type="number" id="cursoSize" title="Tamaño" value="26"><input type="number"
+                                        id="cursoW" title="Ancho Max" value="760"><input type="color" id="cursoC"
+                                        title="Color" value="#ffffff">
+                                    <div style="display:flex;gap:2px;"><input type="number" id="cursoStrokeW" value="0"
+                                            style="width:36px;" title="Grosor Borde"><input type="color"
+                                            id="cursoStrokeC" value="#000000"></div>
+                                    <label>Docente</label><input type="number" id="docenteX" title="Pos X"
+                                        value="196"><input type="number" id="docenteY" title="Pos Y" value="191"><input
+                                        type="number" id="docenteSize" title="Tamaño" value="22"><input type="number"
+                                        id="docenteW" title="Ancho Max" value="500"><input type="color" id="docenteC"
+                                        title="Color" value="#000000">
+                                    <div style="display:flex;gap:2px;"><input type="number" id="docenteStrokeW"
+                                            value="8" style="width:36px;" title="Grosor Borde"><input type="color"
+                                            id="docenteStrokeC" value="#ffffff"></div>
+                                    <label>Aula</label><input type="number" id="aulaX" title="Pos X" value="829"><input
+                                        type="number" id="aulaY" title="Pos Y" value="193"><input type="number"
+                                        id="aulaSize" title="Tamaño" value="30"><input type="number" id="aulaW"
+                                        title="Ancho Max" value="72"><input type="color" id="aulaC" title="Color"
+                                        value="#ffffff">
+                                    <div style="display:flex;gap:2px;"><input type="number" id="aulaStrokeW" value="0"
+                                            style="width:36px;" title="Grosor Borde"><input type="color"
+                                            id="aulaStrokeC" value="#000000"></div>
+                                    <label>Zoom Virt.</label><input type="number" id="zoomVX" title="Pos X"
+                                        value="32"><input type="number" id="zoomVY" title="Pos Y" value="342"><input
+                                        type="number" id="zoomVSize" title="Tamaño" value="31"><input type="number"
+                                        id="zoomVW" title="Ancho Max" value="260"><input type="color" id="zoomVC"
+                                        title="Color" value="#000000">
+                                    <div style="display:flex;gap:2px;"><input type="number" id="zoomVStrokeW" value="0"
+                                            style="width:36px;" title="Grosor Borde"><input type="color"
+                                            id="zoomVStrokeC" value="#ffffff"></div>
+                                    <label>Prác. Pres.</label><input type="number" id="pracPX" title="Pos X"
+                                        value="32"><input type="number" id="pracPY" title="Pos Y" value="481"><input
+                                        type="number" id="pracPSize" title="Tamaño" value="31"><input type="number"
+                                        id="pracPW" title="Ancho Max" value="260"><input type="color" id="pracPC"
+                                        title="Color" value="#000000">
+                                    <div style="display:flex;gap:2px;"><input type="number" id="pracPStrokeW" value="0"
+                                            style="width:36px;" title="Grosor Borde"><input type="color"
+                                            id="pracPStrokeC" value="#ffffff"></div>
+                                    <label>Sede 1</label><input type="number" id="sede1X" title="Pos X"
+                                        value="529"><input type="number" id="sede1Y" title="Pos Y" value="766"><input
+                                        type="number" id="sede1Size" title="Tamaño" value="21"><input type="number"
+                                        id="sede1W" title="Ancho Max" value="333"><input type="color" id="sede1C"
+                                        title="Color" value="#000000">
+                                    <div style="display:flex;gap:2px;"><input type="number" id="sede1StrokeW" value="0"
+                                            style="width:36px;" title="Grosor Borde"><input type="color"
+                                            id="sede1StrokeC" value="#ffffff"></div>
+                                    <label>Dirección</label><input type="number" id="dir1X" title="Pos X"
+                                        value="83"><input type="number" id="dir1Y" title="Pos Y" value="811"><input
+                                        type="number" id="dir1Size" title="Tamaño" value="22"><input type="number"
+                                        id="dir1W" title="Ancho Max" value="858"><input type="color" id="dir1C"
+                                        title="Color" value="#000000">
+                                    <div style="display:flex;gap:2px;"><input type="number" id="dir1StrokeW" value="0"
+                                            style="width:36px;" title="Grosor Borde"><input type="color"
+                                            id="dir1StrokeC" value="#ffffff"></div>
+                                    <label>Sede 2</label><input type="number" id="sede2X" title="Pos X"
+                                        value="350"><input type="number" id="sede2Y" title="Pos Y" value="701"><input
+                                        type="number" id="sede2Size" title="Tamaño" value="20"><input type="number"
+                                        id="sede2W" title="Ancho Max" value="600"><input type="color" id="sede2C"
+                                        title="Color" value="#000000">
+                                    <div style="display:flex;gap:2px;"><input type="number" id="sede2StrokeW" value="0"
+                                            style="width:36px;" title="Grosor Borde"><input type="color"
+                                            id="sede2StrokeC" value="#ffffff"></div>
+                                    <label>Dirección 2</label><input type="number" id="dir2X" title="Pos X"
+                                        value="350"><input type="number" id="dir2Y" title="Pos Y" value="734"><input
+                                        type="number" id="dir2Size" title="Tamaño" value="16"><input type="number"
+                                        id="dir2W" title="Ancho Max" value="600"><input type="color" id="dir2C"
+                                        title="Color" value="#000000">
+                                    <div style="display:flex;gap:2px;"><input type="number" id="dir2StrokeW" value="0"
+                                            style="width:36px;" title="Grosor Borde"><input type="color"
+                                            id="dir2StrokeC" value="#ffffff"></div>
+                                </div>
+                            </div>
+                        </section>
                     </div>
 
-                    <div class="setting-row align-center" style="margin-top: 10px;">
-                        <label>
-                            <input type="checkbox" id="drawNumbers" checked style="margin-right: 5px;">
-                            Auto-dibujar los números de días en la cuadrícula
-                        </label>
-                    </div>
+                    <div id="tab-grid" class="tab-pane">
+                        <section class="control-group">
+                            <h2>3. Días y Cuadrícula</h2>
+                            <p class="help-text">Selecciona el rango de fechas para generar el calendario
+                                automáticamente.</p>
 
-                    <div class="setting-row">
-                        <label>Inicio (1er Cuadro) X, Y:</label>
-                        <input type="number" id="gridX" value="326">
-                        <input type="number" id="gridY" value="298">
-                    </div>
-                    <div class="setting-row">
-                        <label>Distancia Celdas (Ancho/Alto):</label>
-                        <input type="number" id="cellW" value="125">
-                        <input type="number" id="cellH" value="76">
-                    </div>
-                    <div class="setting-row">
-                        <label>Tamaño Ícono (px):</label>
-                        <input type="number" id="iconSize" value="35">
-                    </div>
-                    <div class="setting-row">
-                        <label>Color Cuadrícula:</label>
-                        <input type="color" id="gridColor" value="#0040A3">
-                        <label for="gridNumberSize">Tamaño Números Día:</label>
-                        <input type="number" id="gridNumberSize" value="19" min="10" max="100" class="control-input">
-                    </div>
-                    <div class="setting-row">
-                        <label>T. Texto Actividad Size, </BR> Color y Borde:</label>
-                        <input type="number" id="gridTextSize" value="14" style="width: 50px;">
-                        <input type="color" id="gridTextColor" value="#FF0000">
-                        <div style="display:flex;gap:2px;" ><input type="number" id="gridTextStrokeW" value="9"
-                                style="width:50px;" title="Grosor Borde"><input type="color" id="gridTextStrokeC"
-                                value="#ffffff"></div>
-                    </div>
-                    <div class="setting-row">
-                        <label>Color Feriado:</label>
-                        <input type="color" id="feriadoColor" value="#FF0000">
-                    </div>
-                </section>
+                            <div class="setting-row triple-input">
+                                <label>Rango:</label>
+                                <input type="date" id="fechaInicio" class="short-select" style="width:130px;"
+                                    title="Inicio">
+                                <span style="color:var(--text-muted); margin:0 5px;">al</span>
+                                <input type="date" id="fechaFin" class="short-select" style="width:130px;" title="Fin">
+                            </div>
 
-                <button id="generateBtn" class="primary-btn" disabled>Generar Todos los Cronogramas</button>
+                            <div class="setting-row align-center" style="margin-top: 10px;">
+                                <label>
+                                    <input type="checkbox" id="drawNumbers" checked style="margin-right: 5px;">
+                                    Auto-dibujar los números de días en la cuadrícula
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <label>Inicio (1er Cuadro) X, Y:</label>
+                                <input type="number" id="gridX" value="326">
+                                <input type="number" id="gridY" value="298">
+                            </div>
+                            <div class="setting-row">
+                                <label>Distancia Celdas (Ancho/Alto):</label>
+                                <input type="number" id="cellW" value="125">
+                                <input type="number" id="cellH" value="76">
+                            </div>
+                            <div class="setting-row">
+                                <label>Tamaño Ícono (px):</label>
+                                <input type="number" id="iconSize" value="35">
+                            </div>
+                            <div class="setting-row">
+                                <label>Color Cuadrícula:</label>
+                                <input type="color" id="gridColor" value="#0040A3">
+                                <label for="gridNumberSize">Tamaño Números Día:</label>
+                                <input type="number" id="gridNumberSize" value="19" min="10" max="100"
+                                    class="control-input">
+                            </div>
+                            <div class="setting-row">
+                                <label>T. Texto Actividad Size, </BR> Color y Borde:</label>
+                                <input type="number" id="gridTextSize" value="14" style="width: 50px;">
+                                <input type="color" id="gridTextColor" value="#FF0000">
+                                <div style="display:flex;gap:2px;"><input type="number" id="gridTextStrokeW" value="9"
+                                        style="width:50px;" title="Grosor Borde"><input type="color"
+                                        id="gridTextStrokeC" value="#ffffff"></div>
+                            </div>
+                            <div class="setting-row">
+                                <label>Color Feriado:</label>
+                                <input type="color" id="feriadoColor" value="#FF0000">
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <div class="controls-footer">
+                    <button id="generateBtn" class="primary-btn" disabled>🚀 Generar Todos los Cronogramas</button>
+                </div>
             </aside>
 
             <section class="preview-panel">
                 <div class="preview-header">
-                    <h2>Vista Previa (Primer Curso)</h2>
+                    <div>
+                        <h2>Vista Previa (Primer Curso)</h2>
+                        <span class="preview-hint">Haz clic o arrastra textos, cuadrícula y notas directamente en el
+                            lienzo</span>
+                    </div>
+                    <button id="addNoteBtn" type="button" class="add-note-btn"
+                        title="Agregar una nota adhesiva en la vista previa">
+                        <span>📝</span> Agregar Nota
+                    </button>
                 </div>
                 <div class="canvas-container" id="canvasContainer">
                     <p class="placeholder-text">Sube tus archivos para ver la vista previa en vivo</p>
                     <canvas id="previewCanvas"></canvas>
+                </div>
+
+                <div class="note-properties-panel" id="notePropertiesPanel" style="display: none;">
+                    <div class="note-props-header">
+                        <div class="note-props-title">
+                            <span>📌</span>
+                            <h3>Propiedades de la Nota</h3>
+                            <div id="noteTabs" class="note-tabs"></div>
+                        </div>
+                        <button id="deleteNoteBtn" type="button" class="danger-btn"
+                            title="Eliminar nota seleccionada">🗑️ Eliminar</button>
+                    </div>
+
+                    <div class="note-props-grid">
+                        <div class="note-text-group">
+                            <label for="noteText">Texto de la nota:</label>
+                            <textarea id="noteText" rows="3"
+                                placeholder="Escribe el contenido de la nota aquí..."></textarea>
+                        </div>
+
+                        <div class="note-controls-group">
+                            <div class="note-control-row">
+                                <label>Color Nota:</label>
+                                <div class="note-color-presets" id="noteColorPresets">
+                                    <button type="button" class="color-swatch" data-color="#fef08a"
+                                        style="background:#fef08a;" title="Amarillo"></button>
+                                    <button type="button" class="color-swatch" data-color="#fbcfe8"
+                                        style="background:#fbcfe8;" title="Rosa"></button>
+                                    <button type="button" class="color-swatch" data-color="#bae6fd"
+                                        style="background:#bae6fd;" title="Celeste"></button>
+                                    <button type="button" class="color-swatch" data-color="#bbf7d0"
+                                        style="background:#bbf7d0;" title="Verde"></button>
+                                    <button type="button" class="color-swatch" data-color="#fed7aa"
+                                        style="background:#fed7aa;" title="Naranja"></button>
+                                    <button type="button" class="color-swatch" data-color="#ffffff"
+                                        style="background:#ffffff;" title="Blanco"></button>
+                                    <input type="color" id="noteBgColor" value="#fef08a" title="Color personalizado">
+                                </div>
+                            </div>
+
+                            <div class="note-control-row">
+                                <label>Texto y Tamaño:</label>
+                                <div class="note-inline-controls">
+                                    <input type="color" id="noteTextColor" value="#1e293b" title="Color de texto">
+                                    <input type="number" id="noteFontSize" value="18" min="8" max="72"
+                                        title="Tamaño de fuente (px)">
+                                    <select id="noteFontFamily" class="short-select" title="Tipo de letra">
+                                        <option value="Inter, sans-serif">Inter</option>
+                                        <option value="Arial, sans-serif">Arial</option>
+                                        <option value="Georgia, serif">Georgia</option>
+                                        <option value="'Courier New', monospace">Courier New</option>
+                                        <option value="'Comic Sans MS', cursive">Comic Sans</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="note-control-row">
+                                <label>Estilos:</label>
+                                <div class="note-inline-controls">
+                                    <button type="button" id="noteBoldBtn" class="style-toggle-btn active"
+                                        title="Negrita"><b>B</b></button>
+                                    <button type="button" id="noteItalicBtn" class="style-toggle-btn"
+                                        title="Cursiva"><i>I</i></button>
+                                    <select id="noteTextAlign" class="short-select" style="width: 95px;"
+                                        title="Alineación">
+                                        <option value="left">Izquierda</option>
+                                        <option value="center">Centro</option>
+                                        <option value="right">Derecha</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="note-control-row">
+                                <label>Borde y Sombra:</label>
+                                <div class="note-inline-controls">
+                                    <input type="number" id="noteBorderWidth" value="1" min="0" max="15"
+                                        title="Grosor de borde (px)">
+                                    <input type="color" id="noteBorderColor" value="#eab308" title="Color de borde">
+                                    <label class="checkbox-inline" title="Mostrar sombra">
+                                        <input type="checkbox" id="noteShadow" checked> Sombra
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="note-control-row">
+                                <label>Posición / Tamaño:</label>
+                                <div class="note-inline-controls note-dims">
+                                    <span>X</span><input type="number" id="noteX" title="Posición X">
+                                    <span>Y</span><input type="number" id="noteY" title="Posición Y">
+                                    <span>W</span><input type="number" id="noteW" min="40" title="Ancho">
+                                    <span>H</span><input type="number" id="noteH" min="40" title="Alto">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
         </main>
@@ -217,6 +372,7 @@
         </section>
     </div>
 
+    <script src="icons.js"></script>
     <script src="script.js"></script>
 </body>
 
